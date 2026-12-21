@@ -3,18 +3,21 @@ import cors from 'cors';
 import { requireAuth } from './middleware/auth.js';
 import { authRoutes } from './routes/auth.js';
 import { campaignRoutes } from './routes/campaigns.js';
+import { chatRoutes } from './routes/chat.js';
 import { eventRoutes, participantRoutes, toolLogRoutes } from './routes/readRoutes.js';
 
 // Builds the Express app from injected dependencies, so tests can pass an in-memory db.
-export function createApp({ db, config }) {
+// `provider` is the LLM adapter (or a mock in tests); null means chat answers 503.
+export function createApp({ db, config, provider = null }) {
   const app = express();
-  const ctx = { db, config };
+  const ctx = { db, config, provider };
   const auth = requireAuth(config.jwtSecret);
 
   app.use(cors({ origin: config.clientOrigin }));
   app.use(express.json({ limit: '50kb' }));
 
   app.use('/api/auth', authRoutes(ctx));
+  app.use('/api/chat', auth, chatRoutes(ctx));
   app.use('/api/campaigns', auth, campaignRoutes(ctx));
   app.use('/api/events', auth, eventRoutes(ctx));
   app.use('/api/participants', auth, participantRoutes(ctx));
