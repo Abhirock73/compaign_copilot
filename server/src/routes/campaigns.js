@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { parseId } from './helpers.js';
+import { approveCampaign, retryFailedJob, ActionError } from '../queue/campaignActions.js';
 
 // UI label derived from campaigns.status + the latest job (campaigns.status itself stays draft/approved/sent).
 function displayStatus(campaign, job) {
@@ -44,6 +45,20 @@ export function campaignRoutes({ db }) {
     ).all(id, req.auth.brandId);
     res.json({ ...withExtras(req.auth.brandId, campaign), recipients });
   });
+
+  // Human-only actions (the LLM has no tool for these).
+  const action = (fn) => (req, res) => {
+    const id = parseId(req.params.id);
+    try {
+      fn(db, req.auth, id);
+    } catch (err) {
+      if (err instanceof ActionError) return res.status(err.status).json({ error: err.message });
+      throw err;
+    }
+    res.json(withExtras(req.auth.brandId, db.prepare('SELECT * FROM campaigns WHERE id = ?').get(id)));
+  };
+  router.post('/:id/approve', action(approveCampaign));
+  router.post('/:id/retry', action(retryFailedJob));
 
   return router;
 }
