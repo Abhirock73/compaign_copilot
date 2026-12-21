@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# dependencies & builds
+node_modules/
+dist/
+
+# SQLite files
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# logs
+*.log
+npm-debug.log*

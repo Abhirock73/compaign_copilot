@@ -1,0 +1,23 @@
+{
+  "name": "campaign-copilot-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "start": "node src/server.js",
+    "worker": "node src/queue/worker.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
